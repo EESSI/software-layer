@@ -166,3 +166,6 @@ easyconfigs:
   - python-isal-1.7.0-GCCcore-14.2.0.eb
   - uncertainties-3.2.3-foss-2025a.eb
   - zlib-ng-2.2.4-GCCcore-14.2.0.eb
+  - carm-roofline-1.6.3-gfbf-2025a.eb:
+      options:
+        from-commit: cd936dbf3f4c3b3c76a74249293fab633bb58f07

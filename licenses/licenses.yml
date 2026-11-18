@@ -1423,6 +1423,11 @@ cairo:
     License: LGPL-2.1
     Permission to redistribute: true
     Retrieved from: https://www.cairographics.org/
+carm-roofline:
+  1.6.3:
+    License: Apache-2.0
+    Permission to redistribute: true
+    Retrieved from: https://github.com/champ-hub/carm-roofline/blob/v1.6.3/LICENSE
 casacore:
   3.5.0:
     License: GPL-3.0
