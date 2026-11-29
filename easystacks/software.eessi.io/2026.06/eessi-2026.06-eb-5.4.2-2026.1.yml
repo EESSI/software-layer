@@ -64,8 +64,39 @@ easyconfigs:
       options:
         # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27355
         from-commit: 02590490185eeaea6c91eda369ebd42b66fe10e1
+  - EveryBeam-0.8.5-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27355
+        from-commit: 02590490185eeaea6c91eda369ebd42b66fe10e1
+  - LofarStMan-1.0.1-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27355
+        from-commit: 02590490185eeaea6c91eda369ebd42b66fe10e1
+  - python-casacore-3.8.1-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27355
+        from-commit: 02590490185eeaea6c91eda369ebd42b66fe10e1
+  - SAGECal-0.8.9-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27355
+        from-commit: 02590490185eeaea6c91eda369ebd42b66fe10e1
+  - lofar-parameterset-1.1-GCCcore-15.2.0.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27449
+        from-commit: dcf98ff77c10fba25989d781787b5837c04ea727
+  - mocpy-0.20.0-gfbf-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27449
+        from-commit: dcf98ff77c10fba25989d781787b5837c04ea727
+  - PyBDSF-1.14.1-gfbf-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27449
+        from-commit: dcf98ff77c10fba25989d781787b5837c04ea727
+  - PyVO-1.9.1-gfbf-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27449
+        from-commit: dcf98ff77c10fba25989d781787b5837c04ea727
   - LINC-5.2.1-foss-2026.1.eb:
       options:
         # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27483
         from-commit: 3db832f958d06384c5d04fa8e3b739eb2c0fa3bb
-
