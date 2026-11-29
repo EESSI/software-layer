@@ -3,3 +3,8 @@
 # including RISCV
 easyconfigs:
   - TDEP-25.03-foss-2026.1.eb
+  - LINC-5.2.1-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27483
+        from-commit: 3db832f958d06384c5d04fa8e3b739eb2c0fa3bb
+
