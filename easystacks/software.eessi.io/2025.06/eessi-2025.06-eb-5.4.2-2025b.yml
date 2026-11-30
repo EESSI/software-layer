@@ -130,7 +130,6 @@ easyconfigs:
         # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27546
         from-commit: e4371a578ff5099d678e37d3c42b3c1b67ebe12a
   - PGPLOT-5.2.2-GCCcore-14.3.0.eb
-  - Trilinos-16.2.0-foss-2025b.eb
   - WIEN2k-24.1-foss-2025b.eb
   - bakta-1.12.0-foss-2025b.eb
   - cfunits-3.3.7-gfbf-2025b.eb
