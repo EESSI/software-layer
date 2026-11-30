@@ -7,4 +7,4 @@ easyconfigs:
         # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27277
         from-commit: 7d68abee13fa9164a9da82b806cea70a6aa15e67
         # see https://github.com/easybuilders/easybuild-easyblocks/pull/4280
-        include-easyblocks-from-commit: c157004be0ba42ae91b614c40b9fb65ae92b68cc
+        include-easyblocks-from-commit: 06fd211250b1847cf6fc918719335033883da021
