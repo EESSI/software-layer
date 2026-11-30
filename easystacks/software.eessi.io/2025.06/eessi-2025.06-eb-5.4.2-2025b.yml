@@ -21,3 +21,111 @@ easyconfigs:
   - anndata-0.12.16-foss-2025b.eb
   - opt-einsum-3.4.0-GCCcore-14.3.0.eb
   - pyzstd-0.19.0-GCCcore-14.3.0.eb
+  - Boost.Python-1.88.0-GCC-14.3.0.eb
+  - ELPA-2025.06.002-lfoss-2025b.eb
+  - ESPResSo-4.2.2-foss-2025b.eb
+  - FLAIR-3.0.1-foss-2025b.eb
+  - SymEngine-python-0.14.0-gfbf-2025b.eb
+  - pyEDFlib-0.1.42-foss-2025b.eb
+  - pytest-9.1.1-GCCcore-14.3.0.eb
+  - bam-readcount-1.0.1-GCC-14.3.0.eb
+  - angsd-0.940-GCC-14.3.0.eb
+  - PCAngsd-1.36.4-gfbf-2025b.eb
+  - Coin-4.0.8-GCC-14.3.0.eb
+  - Firedrake-2025.10.2-foss-2025b.eb
+  - ecBuild-3.11.0-GCCcore-14.3.0.eb
+  - libvdwxc-0.5.0-foss-2025b.eb
+  - neo-0.14.5-foss-2025b.eb
+  - occt-7.9.3-GCCcore-14.3.0.eb
+  - shapelib-1.6.3-GCCcore-14.3.0.eb
+  - wxWidgets-3.3.1-GCCcore-14.3.0.eb
+  - CapnProto-1.4.0-GCCcore-14.3.0.eb
+  - Elephant-1.2.1-foss-2025b.eb
+  - Java-25.0.5.eb
+  - Quarter-1.2.3-GCC-14.3.0.eb
+  - SoQt-1.6.4-GCC-14.3.0.eb
+  - cython-cmake-0.2.2-GCCcore-14.3.0.eb
+  - ecCodes-2.43.0-gompi-2025b.eb
+  - gpaw-data-1.0.1-GCCcore-14.3.0.eb
+  - libMemcached-1.0.18-GCCcore-14.3.0.eb
+  - networkx-3.5-lfbf-2025b.eb
+  - toil-cwl-9.6.0-foss-2025b.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27398 
+        from-commit: 00fada401ecea82814807cee1813dd729f513658
+  - HH-suite-3.3.0-20250812-gompi-2025b.eb
+  - MDTraj-1.11.0-foss-2025b.eb
+  - UDA-2.9.3-GCC-14.3.0.eb
+  - makedepend-1.0.9-GCCcore-14.3.0.eb
+  - pivy-0.6.11-GCC-14.3.0.eb
+  - xxHash-0.8.3-GCCcore-14.3.0.eb
+  - Kaleido-0.2.1-GCCcore-14.3.0.eb
+  - NLTK-3.10.3-foss-2025b.eb
+  - ParaView-6.0.1-foss-2025b.eb
+  - ParallelIO-2.7.0-gompi-2025b.eb
+  - g2lib-4.0.0-gfbf-2025b.eb
+  - nanomath-1.4.0-gfbf-2025b.eb
+  - python-xxhash-3.6.0-GCCcore-14.3.0.eb
+  - NCO-5.3.9-foss-2025b.eb
+  - OpenFOAM-v2506-foss-2025b.eb
+  - OpenSceneGraph-3.6.5-foss-2025b.eb
+  - Redis-8.2.2-GCCcore-14.3.0.eb
+  - SCOTCH-7.0.10-gompi-2025b-int64.eb
+  - Zoltan-3.901-foss-2025b.eb
+  - astropy-testing-7.1.0-gfbf-2025b.eb
+  - mcpl-2.2.8-foss-2025b.eb
+  - nanoget-1.19.4-gfbf-2025b.eb
+  - MUMmer-4.0.1-GCCcore-14.3.0.eb
+  - NanoPlot-1.44.1-foss-2025b.eb
+  - OpenMC-0.15.3-foss-2025b.eb
+  - REEF3D-26.05-foss-2025b.eb
+  - meshio-5.3.5-foss-2025b.eb
+  - multiprocess-0.70.19-gfbf-2025b.eb
+  - redis-py-6.4.0-GCCcore-14.3.0.eb
+  - Brotli-python-1.1.0-GCCcore-14.3.0.eb
+  - FOX-Toolkit-1.6.59-GCCcore-14.3.0.eb
+  - Optuna-4.6.0-foss-2025b.eb
+  - PyJWT-2.10.1-GCCcore-14.3.0.eb
+  - PyLipID-1.5.14-foss-2025b.eb
+  - PyVista-0.48.4-foss-2025b.eb
+  - Ray-project-2.47.1-foss-2025b.eb
+  - TRF-4.09.1-GCCcore-14.3.0.eb
+  - deprecation-2.1.0-GCCcore-14.3.0.eb
+  - ACTC-1.1-GCCcore-14.3.0.eb
+  - DFT-D3-3.2.0-GCC-14.3.0.eb
+  - GLM-1.0.1-GCCcore-14.3.0.eb
+  - MATIO-1.5.28-GCCcore-14.3.0.eb
+  - PyHMMER-0.12.0-gompi-2025b.eb
+  - SUMO-1.27.0-foss-2025b.eb
+  - ViTables-3.1.0-foss-2025b.eb
+  - ipympl-0.9.8-gfbf-2025b.eb
+  - pyFFTW-0.15.1-foss-2025b.eb
+  - Alfred-0.6.2-GCC-14.3.0.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27521
+        from-commit: 82ecf3b4c9561f15b24d0af713cfc4530d4527b3
+  - Delly-2.8.2-GCC-14.3.0.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27527
+        from-commit: b18fdbd892e217c49c57c0e9f381d2af17956126
+  - tracy-0.9.1-GCC-14.3.0.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27528
+        from-commit: 1bff820d350c6a1f5e95d412d532be421dfad845
+  - wally-0.9.2-GCC-14.3.0.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27529
+        from-commit: eee22a7db2121c34c910b0801dbc89375fae8a84
+  - MERIC-3.2.0-gompi-2025b.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27431
+        # and https://github.com/easybuilders/easybuild-easyconfigs/pull/27545
+        from-commit: 7d50dd5b151b5c462b6c473bf5816f3a7b56afa4
+  - libaio-0.3.113-GCCcore-14.3.0.eb:
+      options:
+        # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27343
+        from-commit: 5af1da00549681a63df3069e4d95f5b8e42cc4c4
+  - QEMU-11.1.3-GCCcore-14.3.0.eb:
+      options:
+        # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27546
+        from-commit: e4371a578ff5099d678e37d3c42b3c1b67ebe12a
