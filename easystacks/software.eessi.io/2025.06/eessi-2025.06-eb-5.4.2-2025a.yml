@@ -132,7 +132,6 @@ easyconfigs:
   - RepeatAfterMe-0.0.7-GCC-14.2.0.eb
   - RepeatScout-1.0.7-GCC-14.2.0.eb
   - Kraken-1.1.1-GCCcore-14.2.0.eb
-  - PRANK-251117-GCC-14.2.0.eb
   - PyAMG-5.3.0-gfbf-2025a.eb
   - emcee-3.1.6-foss-2025a.eb
   - flook-0.8.4-GCC-14.2.0.eb
