@@ -137,3 +137,6 @@ easyconfigs:
   - draco-1.5.7-foss-2025b.eb
   - gmsh-4.14.1-foss-2025b.eb
   - igraph-1.0.0-foss-2025b.eb
+  - Parallax-20261105-GCCcore-14.3.0.eb:
+      options:
+        from-commit: 5b90791ceba0ea45683763c0252ac33ba313033e
