@@ -137,3 +137,7 @@ easyconfigs:
   - draco-1.5.7-foss-2025b.eb
   - gmsh-4.14.1-foss-2025b.eb
   - igraph-1.0.0-foss-2025b.eb
+  - Dimemas-5.6.0-GCC-14.3.0.eb:
+      options:
+        # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27475
+        from-commit: f3123b217ee2ceae7b202a45bd18c847e5bb47aa
