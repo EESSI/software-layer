@@ -56,3 +56,43 @@ easyconfigs:
       options:
         # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27491
         from-commit: a0916f746f2259c712249cac35df29c7eecd753b
+  - GStreamer-1.29.2-GCCcore-15.2.0.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27499
+        from-commit: e4011ecc28b53c8291d51b93d45e76f3e86ef8cc
+  - AOFlagger-3.5.1-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27355
+        from-commit: 02590490185eeaea6c91eda369ebd42b66fe10e1
+  - EveryBeam-0.8.5-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27355
+        from-commit: 02590490185eeaea6c91eda369ebd42b66fe10e1
+  - LofarStMan-1.0.1-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27355
+        from-commit: 02590490185eeaea6c91eda369ebd42b66fe10e1
+  - python-casacore-3.8.1-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27355
+        from-commit: 02590490185eeaea6c91eda369ebd42b66fe10e1
+  - SAGECal-0.8.9-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27355
+        from-commit: 02590490185eeaea6c91eda369ebd42b66fe10e1
+  - lofar-parameterset-1.1-GCCcore-15.2.0.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27449
+        from-commit: dcf98ff77c10fba25989d781787b5837c04ea727
+  - mocpy-0.20.0-gfbf-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27449
+        from-commit: dcf98ff77c10fba25989d781787b5837c04ea727
+  - PyBDSF-1.14.1-gfbf-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27449
+        from-commit: dcf98ff77c10fba25989d781787b5837c04ea727
+  - PyVO-1.9.1-gfbf-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27449
+        from-commit: dcf98ff77c10fba25989d781787b5837c04ea727
