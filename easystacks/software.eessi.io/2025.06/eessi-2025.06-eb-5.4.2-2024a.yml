@@ -1,2 +1,6 @@
 easyconfigs:
   - MACS3-3.0.3-gfbf-2024a.eb
+  - Paraver-4.13.2-GCC-13.3.0.eb:
+      options:
+        #see https://github.com/easybuilders/easybuild-easyconfigs/pull/27568
+        from-commit: 903da3fd15f52b9f63769232370d13a9c5f527b5
