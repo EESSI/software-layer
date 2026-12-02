@@ -146,5 +146,4 @@ easyconfigs:
   - SOCI-4.1.2-GCC-14.3.0.eb
   - WCSLIB-8.5-GCC-14.3.0.eb
   - WCSLIB-8.5-llvm-compilers-20.1.8.eb
-  - arpack-ng-3.9.1-lfoss-2025b.eb
   - libxc-7.0.0-llvm-compilers-20.1.8.eb
