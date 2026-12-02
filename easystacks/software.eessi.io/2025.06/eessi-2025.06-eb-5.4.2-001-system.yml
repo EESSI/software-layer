@@ -1,3 +1,7 @@
 easyconfigs:
   - code-server-4.143.1.eb
   - Jmol-16.5.3-Java-21.eb
+  - bases2fastq-2.2.0.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27584
+        from-commit: a0c84077eefa982c69504683eaf362ee44c8dc5b
