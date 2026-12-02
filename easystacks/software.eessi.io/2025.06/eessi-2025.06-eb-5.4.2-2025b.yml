@@ -144,9 +144,7 @@ easyconfigs:
   - OpenFOAM-13-foss-2025b.eb
   - OpenFOAM-v2506-foss-2025b-int64.eb
   - SOCI-4.1.2-GCC-14.3.0.eb
-  - SuiteSparse-7.11.0-foss-2025b-METIS-5.1.0.eb
   - WCSLIB-8.5-GCC-14.3.0.eb
   - WCSLIB-8.5-llvm-compilers-20.1.8.eb
   - arpack-ng-3.9.1-lfoss-2025b.eb
   - libxc-7.0.0-llvm-compilers-20.1.8.eb
-
