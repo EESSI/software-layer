@@ -22,4 +22,4 @@ easyconfigs:
   - Qt6-6.11.2-GCCcore-15.2.0.eb:
       options:
         # https://github.com/easybuilders/easybuild-easyconfigs/pull/27365
-        from-commit: 49087a34d150e7ef17cd2bfd436131fa4ebe6396
+        from-commit: b53ec88e02bc38d086745706229cb088fc056015
