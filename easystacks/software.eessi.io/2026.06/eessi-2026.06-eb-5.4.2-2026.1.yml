@@ -96,3 +96,4 @@ easyconfigs:
       options:
         # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27449
         from-commit: dcf98ff77c10fba25989d781787b5837c04ea727
+  - file-5.48-GCCcore-15.2.0.eb
