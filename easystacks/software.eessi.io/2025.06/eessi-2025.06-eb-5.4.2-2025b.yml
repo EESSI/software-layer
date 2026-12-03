@@ -141,3 +141,7 @@ easyconfigs:
       options:
         # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27475
         from-commit: f3123b217ee2ceae7b202a45bd18c847e5bb47aa
+  - MultiQC-1.35-gfbf-2025b.eb:
+      options:
+        # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27422
+        from-commit: 742d6988a66c2d758ade89b0b16a9c5f3ab57220
