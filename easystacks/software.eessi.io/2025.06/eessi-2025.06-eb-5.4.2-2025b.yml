@@ -148,7 +148,6 @@ easyconfigs:
   - WCSLIB-8.5-llvm-compilers-20.1.8.eb
   - libxc-7.0.0-llvm-compilers-20.1.8.eb
   - Pandoc-3.6.2.eb
-  - casacore-3.7.1-foss-2025b.eb
   - cfchecker-4.1.0-foss-2025b.eb
   - iodata-1.0.0a8-foss-2025b.eb
   - libsupermesh-2025.4-foss-2025b.eb
