@@ -141,3 +141,9 @@ easyconfigs:
       options:
         # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27475
         from-commit: f3123b217ee2ceae7b202a45bd18c847e5bb47aa
+  - OpenFOAM-13-foss-2025b.eb
+  - OpenFOAM-v2506-foss-2025b-int64.eb
+  - SOCI-4.1.2-GCC-14.3.0.eb
+  - WCSLIB-8.5-GCC-14.3.0.eb
+  - WCSLIB-8.5-llvm-compilers-20.1.8.eb
+  - libxc-7.0.0-llvm-compilers-20.1.8.eb
