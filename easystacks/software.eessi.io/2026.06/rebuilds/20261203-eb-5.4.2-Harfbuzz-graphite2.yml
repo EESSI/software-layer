@@ -1,0 +1,7 @@
+# Rebuild Harfbuzz to include support for graphite2
+# (required by texlive)
+# See: https://github.com/easybuilders/easybuild-easyconfigs/pull/27575
+easyconfigs:
+  - HarfBuzz-14.2.0-GCCcore-15.2.0.eb:
+      options:
+        from-commit: 1ed686e8923ef947e3d0164ca5f2110f25002697
