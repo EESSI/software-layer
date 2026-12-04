@@ -147,3 +147,13 @@ easyconfigs:
   - WCSLIB-8.5-GCC-14.3.0.eb
   - WCSLIB-8.5-llvm-compilers-20.1.8.eb
   - libxc-7.0.0-llvm-compilers-20.1.8.eb
+  - Pandoc-3.6.2.eb
+  - casacore-3.7.1-foss-2025b.eb
+  - cfchecker-4.1.0-foss-2025b.eb
+  - iodata-1.0.0a8-foss-2025b.eb
+  - libsupermesh-2025.4-foss-2025b.eb
+  - ml-collections-1.1.0-foss-2025b.eb
+  - mypy-1.19.1-GCCcore-14.3.0.eb
+  - octave-kernel-1.1.0-foss-2025b.eb
+  - protozero-1.8.1-GCCcore-14.3.0.eb
+  - s3fs-2025.10.0-foss-2025b.eb
