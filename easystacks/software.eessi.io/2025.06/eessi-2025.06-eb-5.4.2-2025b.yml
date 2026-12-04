@@ -153,6 +153,5 @@ easyconfigs:
   - libsupermesh-2025.4-foss-2025b.eb
   - ml-collections-1.1.0-foss-2025b.eb
   - mypy-1.19.1-GCCcore-14.3.0.eb
-  - octave-kernel-1.1.0-foss-2025b.eb
   - protozero-1.8.1-GCCcore-14.3.0.eb
   - s3fs-2025.10.0-foss-2025b.eb
