@@ -150,7 +150,6 @@ easyconfigs:
   - nglview-3.1.4-foss-2025a.eb
   - ACTC-1.1-GCCcore-14.2.0.eb
   - ISA-L-2.31.1-GCCcore-14.2.0.eb
-  - POV-Ray-3.7.0.10-GCC-14.2.0.eb
   - PfamScan-1.6-gompi-2025a.eb
   - TINKER-26.1.2-foss-2025a.eb
   - VeloxChem-1.0-rc4-foss-2025a.eb
