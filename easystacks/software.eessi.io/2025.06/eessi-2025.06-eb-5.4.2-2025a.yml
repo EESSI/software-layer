@@ -148,3 +148,12 @@ easyconfigs:
   - libcroco-0.6.13-GCCcore-14.2.0.eb
   - librsvg-2.61.0-GCCcore-14.2.0.eb
   - nglview-3.1.4-foss-2025a.eb
+  - ACTC-1.1-GCCcore-14.2.0.eb
+  - ISA-L-2.31.1-GCCcore-14.2.0.eb
+  - PfamScan-1.6-gompi-2025a.eb
+  - TINKER-26.1.2-foss-2025a.eb
+  - VeloxChem-1.0-rc4-foss-2025a.eb
+  - Wannier90-3.1.0-foss-2025a.eb
+  - libPSML-2.1.0-GCC-14.2.0.eb
+  - multiprocess-0.70.18-gfbf-2025a.eb
+  - versioningit-3.2.0-GCCcore-14.2.0.eb
