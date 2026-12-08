@@ -66,3 +66,7 @@ easyconfigs:
       options:
         # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27452
         from-commit: b210e3fdfe940821d74bbbb0d4e0469f16649963
+  - LINC-5.2.1-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27483
+        from-commit: 3db832f958d06384c5d04fa8e3b739eb2c0fa3bb
