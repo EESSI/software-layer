@@ -155,3 +155,13 @@ easyconfigs:
   - mypy-1.19.1-GCCcore-14.3.0.eb
   - protozero-1.8.1-GCCcore-14.3.0.eb
   - s3fs-2025.10.0-foss-2025b.eb
+  - Boost.Python-1.88.0-llvm-compilers-20.1.8.eb
+  - QuantumESPRESSO-7.5-lfoss-2025b.eb
+  - RStudio-Server-2026.01.2+418-foss-2025b-R-4.5.2.eb
+  - black-26.1.0-GCCcore-14.3.0.eb
+  - cftime-1.6.4.post1-lfbf-2025b.eb
+  - ctffind-4.1.14-foss-2025b.eb
+  - h5py-3.14.0-lfoss-2025b.eb
+  - libosmium-2.22.0-foss-2025b.eb
+  - modin-0.37.1-foss-2025b.eb
+  - phonopy-2.43.2-foss-2025b.eb
