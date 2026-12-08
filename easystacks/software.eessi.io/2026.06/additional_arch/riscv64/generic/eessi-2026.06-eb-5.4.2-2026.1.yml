@@ -73,4 +73,4 @@ easyconfigs:
   - waLBerla-7.4-foss-2026.1.eb:
       options:
         # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27609
-        from-commit: 885e0e5e980e1d0ab1086ed23df31d5be4833955
+        from-commit: 088e71196248e415b26940aaddaef2b7c48a910a
