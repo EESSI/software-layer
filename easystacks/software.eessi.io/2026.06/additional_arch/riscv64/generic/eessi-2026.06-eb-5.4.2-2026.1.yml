@@ -45,3 +45,24 @@ easyconfigs:
       options:
         # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27450
         from-commit: c56dc4d3673c20316d9b32d87af1f3b40228d8bf
+  - cftime-1.6.5-gfbf-2026.1.eb
+  - DP3-6.6-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27452
+        from-commit: b210e3fdfe940821d74bbbb0d4e0469f16649963
+  - LoSoTo-2.7.1-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27452
+        from-commit: b210e3fdfe940821d74bbbb0d4e0469f16649963
+  - LSMTool-1.9.0-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27452
+        from-commit: b210e3fdfe940821d74bbbb0d4e0469f16649963
+  - spinifex-1.4.1-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27452
+        from-commit: b210e3fdfe940821d74bbbb0d4e0469f16649963
+  - WSClean-3.7-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27452
+        from-commit: b210e3fdfe940821d74bbbb0d4e0469f16649963
