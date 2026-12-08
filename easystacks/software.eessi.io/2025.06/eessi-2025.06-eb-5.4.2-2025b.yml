@@ -155,3 +155,4 @@ easyconfigs:
   - mypy-1.19.1-GCCcore-14.3.0.eb
   - protozero-1.8.1-GCCcore-14.3.0.eb
   - s3fs-2025.10.0-foss-2025b.eb
+  - StringTie-3.0.3-GCC-14.3.0.eb
