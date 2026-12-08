@@ -166,3 +166,13 @@ easyconfigs:
   - python-isal-1.7.0-GCCcore-14.2.0.eb
   - uncertainties-3.2.3-foss-2025a.eb
   - zlib-ng-2.2.4-GCCcore-14.2.0.eb
+  - CoordgenLibs-3.0.2-gompi-2025a.eb
+  - GST-plugins-base-1.26.6-GCCcore-14.2.0.eb
+  - Graphviz-13.1.2-GCCcore-14.2.0.eb
+  - PyGObject-3.54.2-GCCcore-14.2.0.eb
+  - WhatsHap-2.6-foss-2025a.eb
+  - draco-1.5.7-foss-2025a.eb
+  - eQuilibrator-0.7.0-foss-2025a.eb
+  - ipyparallel-9.0.1-foss-2025a.eb
+  - mypy-1.19.1-GCCcore-14.2.0.eb
+  - paramiko-4.0.0-GCCcore-14.2.0.eb
