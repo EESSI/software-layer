@@ -167,7 +167,6 @@ easyconfigs:
   - uncertainties-3.2.3-foss-2025a.eb
   - zlib-ng-2.2.4-GCCcore-14.2.0.eb
   - CoordgenLibs-3.0.2-gompi-2025a.eb
-  - GST-plugins-base-1.26.6-GCCcore-14.2.0.eb
   - Graphviz-13.1.2-GCCcore-14.2.0.eb
   - PyGObject-3.54.2-GCCcore-14.2.0.eb
   - WhatsHap-2.6-foss-2025a.eb
