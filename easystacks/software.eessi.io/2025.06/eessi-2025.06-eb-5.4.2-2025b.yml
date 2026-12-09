@@ -141,6 +141,10 @@ easyconfigs:
       options:
         # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27475
         from-commit: f3123b217ee2ceae7b202a45bd18c847e5bb47aa
+  - Parallax-20261105-GCCcore-14.3.0.eb:
+      options:
+        # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27542
+        from-commit: bae82fa11af41c5aa93222c869f7d2db4c2c910c
   - OpenFOAM-13-foss-2025b.eb
   - OpenFOAM-v2506-foss-2025b-int64.eb
   - SOCI-4.1.2-GCC-14.3.0.eb
