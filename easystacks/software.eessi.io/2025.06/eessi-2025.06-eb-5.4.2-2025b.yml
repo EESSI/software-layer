@@ -165,3 +165,13 @@ easyconfigs:
   - libosmium-2.22.0-foss-2025b.eb
   - modin-0.37.1-foss-2025b.eb
   - phonopy-2.43.2-foss-2025b.eb
+  - GTS-0.7.6-GCCcore-14.3.0.eb
+  - Infernal-1.1.5-gompi-2025b.eb
+  - hatch-nodejs-build-1.1.1-GCCcore-14.3.0.eb
+  - netcdf4-python-1.7.2-lfoss-2025b.eb
+  - osmium-tool-1.18.0-foss-2025b.eb
+  - pynco-1.1.2-foss-2025b.eb
+  - python-igraph-1.0.0-foss-2025b.eb
+  - rasterio-1.5.0-foss-2025b.eb
+  - tensorboardX-2.6.5-foss-2025b.eb
+  - xMCA-1.4.2.post2-foss-2025b.eb
