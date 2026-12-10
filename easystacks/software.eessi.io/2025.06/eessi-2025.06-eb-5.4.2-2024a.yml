@@ -4,3 +4,8 @@ easyconfigs:
       options:
         # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27566 
         from-commit: 99c4e76fdc360a78be429de5190c04bba5ee6b28
+  - Java-17.0.21.eb
+  - PySceneDetect-0.7.3-foss-2024a.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27547
+        from-commit: f69ef3841cc6fb71126edf8285cb2da5405da39b
