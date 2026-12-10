@@ -151,3 +151,5 @@ easyconfigs:
   - WCSLIB-8.5-GCC-14.3.0.eb
   - WCSLIB-8.5-llvm-compilers-20.1.8.eb
   - libxc-7.0.0-llvm-compilers-20.1.8.eb
+  - bokeh-3.7.3-gfbf-2025b.eb
+  - BeautifulSoup-4.14.2-GCCcore-14.3.0.eb
