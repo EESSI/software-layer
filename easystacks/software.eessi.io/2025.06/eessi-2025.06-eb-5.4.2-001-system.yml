@@ -1,3 +1,15 @@
 easyconfigs:
   - code-server-4.143.1.eb
   - Jmol-16.5.3-Java-21.eb
+  - bases2fastq-2.2.0.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27584
+        from-commit: bcc8696fea179da33e9aa8346afb09ae6e864105
+  - bases2fastq-2.4.0.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27587
+        from-commit: a4975736dca38de45422b2c64812d9322551f2f8
+  - cells2stats-1.3.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27586
+        from-commit: a2fe175a7981d3df0d76772be7e0de26d9823ea5
