@@ -70,3 +70,10 @@ easyconfigs:
       options:
         # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27483
         from-commit: 3db832f958d06384c5d04fa8e3b739eb2c0fa3bb
+  - waLBerla-7.4-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27609
+        from-commit: c59c7b6e0638ef7dd128ca828fd15a17e59f404f
+        # See https://github.com/easybuilders/easybuild-easyblocks/pull/4293
+        # Required for the new "offline" parameter
+        include-easyblocks-from-commit: a75f8a0ade659385f493c6c8497b1bf5ab4f3ad6
