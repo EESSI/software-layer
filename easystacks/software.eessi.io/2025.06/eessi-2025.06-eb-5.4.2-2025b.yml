@@ -165,3 +165,4 @@ easyconfigs:
   - libosmium-2.22.0-foss-2025b.eb
   - modin-0.37.1-foss-2025b.eb
   - phonopy-2.43.2-foss-2025b.eb
+  - StringTie-3.0.3-GCC-14.3.0.eb
