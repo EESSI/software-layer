@@ -96,6 +96,4 @@ easyconfigs:
       options:
         # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27449
         from-commit: dcf98ff77c10fba25989d781787b5837c04ea727
-  - MAQAO-2025.1.0.eb
-  - MAQAO-2026.0.0-b.eb
   - MAQAO-2026.1.0.eb
