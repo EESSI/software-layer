@@ -97,3 +97,7 @@ easyconfigs:
         # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27449
         from-commit: dcf98ff77c10fba25989d781787b5837c04ea727
   - MAQAO-2026.1.0.eb
+  - waLBerla-7.4-foss-2026.1.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27519
+        from-commit: ad5317d801da30efe298efe93ac1b7bf824322a7

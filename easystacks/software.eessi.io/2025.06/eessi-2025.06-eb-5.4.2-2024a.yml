@@ -1,2 +1,6 @@
 easyconfigs:
   - MACS3-3.0.3-gfbf-2024a.eb
+  - Dooble-2026.10.17-GCCcore-13.3.0.eb:
+      options:
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27566 
+        from-commit: 99c4e76fdc360a78be429de5190c04bba5ee6b28
