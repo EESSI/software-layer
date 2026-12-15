@@ -169,4 +169,6 @@ easyconfigs:
       options:
         # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27481
         from-commit: de3ff07e0559575c6da84507bf4b7f3a251d5d4a
+        # see https://github.com/easybuilders/easybuild-easyblocks/pull/4293
+        include-easyblocks-from-commit: a75f8a0ade659385f493c6c8497b1bf5ab4f3ad6
   
