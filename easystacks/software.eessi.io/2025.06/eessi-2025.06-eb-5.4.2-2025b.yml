@@ -165,3 +165,8 @@ easyconfigs:
   - libosmium-2.22.0-foss-2025b.eb
   - modin-0.37.1-foss-2025b.eb
   - phonopy-2.43.2-foss-2025b.eb
+  - FLEUR-8.1-foss-2025b.eb:
+      options:
+        # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27481
+        from-commit: de3ff07e0559575c6da84507bf4b7f3a251d5d4a
+  
