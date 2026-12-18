@@ -1,4 +1,13 @@
 easyconfigs:
-  - Java-11.0.33.1.eb
-  - Java-17.0.21.1.eb
-  - Java-21.0.13.1.eb
+  - Java-11.0.33.1.eb:
+      options:
+        # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27675
+        from-commit: aacec4d68968885768c3802ba449564878e73491
+  - Java-17.0.21.1.eb:
+      options:
+        # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27675
+        from-commit: aacec4d68968885768c3802ba449564878e73491
+  - Java-21.0.13.1.eb:
+      options:
+        # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27675
+        from-commit: aacec4d68968885768c3802ba449564878e73491
