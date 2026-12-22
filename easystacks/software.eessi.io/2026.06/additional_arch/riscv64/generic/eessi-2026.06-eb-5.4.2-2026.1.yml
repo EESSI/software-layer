@@ -77,3 +77,4 @@ easyconfigs:
         # See https://github.com/easybuilders/easybuild-easyblocks/pull/4293
         # Required for the new "offline" parameter
         include-easyblocks-from-commit: a75f8a0ade659385f493c6c8497b1bf5ab4f3ad6
+  - zlib-2.3.2-GCCcore-15.2.0.eb
