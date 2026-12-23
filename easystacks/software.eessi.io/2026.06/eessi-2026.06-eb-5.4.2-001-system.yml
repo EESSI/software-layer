@@ -1,2 +1,10 @@
 easyconfigs:
   - Go-1.26.10.eb
+  - Java-21.0.13.1.eb:
+      options:
+        # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27675
+        from-commit: aacec4d68968885768c3802ba449564878e73491
+  - Java-25.0.5.1.eb:
+      options:
+        # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27675
+        from-commit: aacec4d68968885768c3802ba449564878e73491
