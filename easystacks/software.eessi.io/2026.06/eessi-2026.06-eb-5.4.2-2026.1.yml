@@ -96,7 +96,7 @@ easyconfigs:
       options:
         # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27449
         from-commit: dcf98ff77c10fba25989d781787b5837c04ea727
-  - waLBerla-7.4-foss-2026.1.eb:
+  - GROMACS-2026.3-foss-2026.1.eb:
       options:
-        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27519
-        from-commit: ad5317d801da30efe298efe93ac1b7bf824322a7
+        # See https://github.com/easybuilders/easybuild-easyconfigs/pull/27602
+        from-commit: 7159f99529fc0a2170a0e8b4b2576d0e919714ad
