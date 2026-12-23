@@ -80,4 +80,4 @@ easyconfigs:
   - Qt6-6.11.2-GCCcore-15.2.0.eb:
       options:
         # https://github.com/easybuilders/easybuild-easyconfigs/pull/27365
-        from-commit: b53ec88e02bc38d086745706229cb088fc056015
+        from-commit: bfe4dd309a1531f5511744447dc0eb6b49cea7d6
