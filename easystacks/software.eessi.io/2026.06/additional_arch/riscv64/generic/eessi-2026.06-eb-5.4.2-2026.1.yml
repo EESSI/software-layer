@@ -77,3 +77,7 @@ easyconfigs:
         # See https://github.com/easybuilders/easybuild-easyblocks/pull/4293
         # Required for the new "offline" parameter
         include-easyblocks-from-commit: a75f8a0ade659385f493c6c8497b1bf5ab4f3ad6
+  - Qt6-6.11.2-GCCcore-15.2.0.eb:
+      options:
+        # https://github.com/easybuilders/easybuild-easyconfigs/pull/27365
+        from-commit: bfe4dd309a1531f5511744447dc0eb6b49cea7d6
