@@ -308,6 +308,11 @@ FLAC:
     License: BSD-3-Clause
     Permission to redistribute: true
     Retrieved from: https://xiph.org/flac/
+FLEUR:
+  MaX-R8.1:
+    License: MIT
+    Permission to redistribute: true
+    Retrieved from: https://github.com/JuDFTteam/FLEUR/blob/release/LICENSE
 FLTK:
   1.3.8:
     License: GPL-3.0
