@@ -3,35 +3,32 @@
 # Sets a 'build-overview' commit status on pull requests, showing for how many of the expected targets
 # the build bots have built successfully. The full table is in the job summary of the workflow run.
 #
+# It only runs when a job comment is posted or changed, so a newly pushed commit has no status until then.
+#
 # Security: this workflow has permission to set commit statuses, also for pull requests from forks.
-# It must never check out or run code from the pull request. Both triggers below use the workflow and
-# the script from the default/base branch, and data from the pull request is only read through the API.
+# It must never check out or run code from the pull request. It uses the workflow and the script from the
+# default branch, and data from the pull request is only read through the API.
 name: Build overview
 on:
   issue_comment:
     types: [created, edited, deleted]
-  pull_request_target:
-    types: [opened, synchronize, reopened]
-    branches: [ "main" ]
 permissions:
   contents: read # to fetch code (actions/checkout)
   pull-requests: read # to read PR comments and changed files
   statuses: write # to set the commit status
 jobs:
   build_overview:
-    if: >
-      github.event_name == 'pull_request_target'
-      || (github.event.issue.pull_request && startsWith(github.event.comment.body, 'New job on instance'))
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, 'New job on instance')
     runs-on: ubuntu-24.04
     # defined for the job (not the workflow), so that runs which are skipped don't cancel anything
     concurrency:
-      group: build-overview-${{ github.event.issue.number || github.event.pull_request.number }}
+      group: build-overview-${{ github.event.issue.number }}
       cancel-in-progress: true
     env:
       GH_TOKEN: ${{ github.token }}
-      PR_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+      PR_NUMBER: ${{ github.event.issue.number }}
     steps:
-      - name: Check out software-layer repository (base branch, not the PR)
+      - name: Check out software-layer repository (default branch, not the PR)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
