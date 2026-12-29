@@ -1,0 +1,80 @@
+# documentation: https://help.github.com/en/articles/workflow-syntax-for-github-actions
+#
+# Sets a 'build-overview' commit status on pull requests, showing for how many of the expected targets
+# the build bots have built successfully. The full table is in the job summary of the workflow run.
+#
+# Security: this workflow has permission to set commit statuses, also for pull requests from forks.
+# It must never check out or run code from the pull request. Both triggers below use the workflow and
+# the script from the default/base branch, and data from the pull request is only read through the API.
+name: Build overview
+on:
+  issue_comment:
+    types: [created, edited, deleted]
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    branches: [ "main" ]
+permissions:
+  contents: read # to fetch code (actions/checkout)
+  pull-requests: read # to read PR comments and changed files
+  statuses: write # to set the commit status
+jobs:
+  build_overview:
+    if: >
+      github.event_name == 'pull_request_target'
+      || (github.event.issue.pull_request && startsWith(github.event.comment.body, 'New job on instance'))
+    runs-on: ubuntu-24.04
+    # defined for the job (not the workflow), so that runs which are skipped don't cancel anything
+    concurrency:
+      group: build-overview-${{ github.event.issue.number || github.event.pull_request.number }}
+      cancel-in-progress: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+    steps:
+      - name: Check out software-layer repository (base branch, not the PR)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Collect information on the pull request
+        run: |
+          head_sha=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .head.sha)
+          echo "HEAD_SHA=${head_sha}" >> "${GITHUB_ENV}"
+          gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments?per_page=100" \
+            > "${RUNNER_TEMP}/comments.json"
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" \
+            --jq '.[] | select(.status != "removed") | .filename' > "${RUNNER_TEMP}/changed_files.txt"
+
+      # Supported targets are defined in software-layer-scripts. Use the commit pinned by the PR,
+      # which is also what the builds use.
+      - name: Fetch supported targets file
+        run: |
+          commit_sha=$(gh api "repos/${GITHUB_REPOSITORY}/contents/bot/software_layer_scripts_commit?ref=${HEAD_SHA}" \
+            -H "Accept: application/vnd.github.raw+json" | tr -d '[:space:]')
+          .github/workflows/scripts/fetch_eessi_targets.sh "${commit_sha}" "${RUNNER_TEMP}/eessi_targets.toml"
+
+      - name: Create build overview
+        env:
+          # Job comments of bot accounts are trusted. This repository variable can list additional accounts,
+          # mostly useful for testing in forks with hand-written job comments
+          # BUILD_REPORT_EXTRA_ACCOUNTS can be set in the web interface where the workflow runs under
+          # Settings => Secrets and Variables => Actions => Variables tab => New repository variable
+          EXTRA_ACCOUNTS: ${{ vars.BUILD_REPORT_EXTRA_ACCOUNTS }}
+        run: |
+          python3 -I .github/workflows/scripts/build_overview.py \
+            --targets "${RUNNER_TEMP}/eessi_targets.toml" \
+            --comments "${RUNNER_TEMP}/comments.json" \
+            --changed-files "${RUNNER_TEMP}/changed_files.txt" \
+            --head-sha "${HEAD_SHA}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --extra-accounts "${EXTRA_ACCOUNTS}" \
+            --summary "${GITHUB_STEP_SUMMARY}" \
+            --status "${RUNNER_TEMP}/status.json"
+
+      - name: Set commit status
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
+            -f context=build-overview \
+            -f state="$(jq -r .state "${RUNNER_TEMP}/status.json")" \
+            -f description="$(jq -r .description "${RUNNER_TEMP}/status.json")" \
+            -f target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
