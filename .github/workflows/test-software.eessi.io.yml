@@ -8,12 +8,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read # to fetch code (actions/checkout)
-env:
-  # Supported CPU and accelerator targets per EESSI version live in a single TOML file, so that
-  # other workflows/scripts can reuse them. The CPU targets should correspond with the table @
-  # https://eessi.io/docs/software_layer/cpu_targets/ and the accelerator targets with the table @
-  # https://eessi.io/docs/software_layer/gpu_targets/
-  EESSI_TARGETS_FILE: ${{ github.workspace }}/.github/workflows/eessi_targets.toml
 jobs:
   # Checks whether this PR modifies any easystack files and, if so,
   # determines which EESSI versions are affected.
@@ -123,6 +117,15 @@ jobs:
       - name: Clone EESSI/software-layer-scripts repository
         run: |
           git clone https://github.com/EESSI/software-layer-scripts
+
+      # Supported CPU and accelerator targets per EESSI version are defined in software-layer-scripts.
+      # Fetch the version belonging to the commit pinned in bot/software_layer_scripts_commit.
+      - name: Fetch supported targets file
+        run: |
+          commit_sha=$(tr -d '[:space:]' < bot/software_layer_scripts_commit)
+          targets_file="${RUNNER_TEMP}/eessi_targets.toml"
+          .github/workflows/scripts/fetch_eessi_targets.sh "${commit_sha}" "${targets_file}"
+          echo "EESSI_TARGETS_FILE=${targets_file}" >> "${GITHUB_ENV}"
 
       - name: Show host system info
         run: |
