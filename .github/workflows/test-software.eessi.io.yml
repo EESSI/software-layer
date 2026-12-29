@@ -129,7 +129,12 @@ jobs:
           fi
           targets_file="${RUNNER_TEMP}/eessi_targets.toml"
           url="https://raw.githubusercontent.com/EESSI/software-layer-scripts/${commit_sha}/common/config/eessi_targets.toml"
-          curl -sSfL --retry 3 -o "${targets_file}" "${url}"
+          curl_cmd="curl -sSfL --retry 3 -o eessi_targets.toml ${url}"
+          echo "Fetching supported targets file with: ${curl_cmd}"
+          if ! curl -sSfL --retry 3 -o "${targets_file}" "${url}"; then
+            echo "::error::Failed to fetch supported targets file. To reproduce, run: ${curl_cmd}"
+            exit 1
+          fi
           echo "EESSI_TARGETS_FILE=${targets_file}" >> "${GITHUB_ENV}"
 
       - name: Show host system info
