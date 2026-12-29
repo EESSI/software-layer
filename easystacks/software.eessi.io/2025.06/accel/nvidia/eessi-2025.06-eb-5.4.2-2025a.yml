@@ -1,0 +1,12 @@
+easyconfigs:
+  - HeFFTe-2.4.1-foss-2025a-CUDA-12.8.0.eb:
+      options:
+        # see https://github.com/easybuilders/easybuild-easyconfigs/pull/25370
+        from-commit: 6fa724640b5c4cd79d2f009b63797cd50efec15a
+        # see https://github.com/easybuilders/easybuild-easyblocks/pull/4293
+        # required to prevent errors about the new 'offline' paramewter
+        include-easyblocks-from-commit: a75f8a0ade659385f493c6c8497b1bf5ab4f3ad6
+  - ESPResSo-5.0.2-foss-2025a-CUDA-12.8.0.eb:
+      options:
+        # see https://github.com/easybuilders/easybuild-easyconfigs/pull/27642
+        from-commit: 2aaeb76dd6b80eb6db69b8d737900eae249a75dd
