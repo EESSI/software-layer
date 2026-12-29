@@ -171,10 +171,14 @@ def main():
     states = {target: target_state(latest.get(target), args.head_sha) for target in rows}
     counts = {state: list(states.values()).count(state) for state in STATES}
 
-    description = (f"{len(states)} targets: {counts['current']} current, {counts['older']} older commit, "
-                   f"{counts['building']} building, {counts['failed']} failed, {counts['missing']} missing")
+    # GitHub only shows the start of a status description (and prefixes pending ones with its own text),
+    # so keep it short: omit zero counts, and list the most important ones first
+    details = [f"{counts[key]} {label}" for key, label in
+               [('failed', 'failed'), ('missing', 'missing'), ('older', 'older'), ('building', 'building')]
+               if counts[key]]
+    description = ', '.join([f"{counts['current']}/{len(states)} current"] + details)
     if not known_expectation:
-        description = f"no easystack changes, expected targets unknown. Built {description}"
+        description = f"no easystacks changed: {description}"
         state = 'failure' if counts['failed'] and not counts['building'] else 'pending'
     elif counts['failed'] and not counts['building']:
         state = 'failure'
