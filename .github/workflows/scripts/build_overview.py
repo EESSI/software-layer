@@ -179,8 +179,8 @@ def main():
     if not known_expectation:
         title = f"no easystacks changed: {title}"
 
-    # the check run stays in progress as long as something is being built; 'neutral' means that there is
-    # nothing to wait for, but that the overview is not complete either
+    # the check run stays in progress as long as something is being built; 'action_required' means that there
+    # is nothing to wait for, but that the overview is not complete either
     conclusion = None
     if not counts['building']:
         if counts['failed']:
@@ -188,7 +188,7 @@ def main():
         elif known_expectation and counts['current'] == len(states):
             conclusion = 'success'
         else:
-            conclusion = 'neutral'
+            conclusion = 'action_required'
 
     def table(selection, state_of):
         lines = ["| State | EESSI | CPU target | Accelerator | Built from |", "|---|---|---|---|---|"]
