@@ -29,6 +29,8 @@ permissions:
   checks: write # to create and update the check run
 jobs:
   build_overview:
+    # name of this job in the checks of the PR, not to be confused with the 'build-overview' check run it creates
+    name: create build overview
     if: >
       github.event_name == 'pull_request_target'
       || (github.event.issue.pull_request && startsWith(github.event.comment.body, 'New job on instance'))
