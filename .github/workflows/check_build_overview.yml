@@ -1,11 +1,16 @@
 # documentation: https://help.github.com/en/articles/workflow-syntax-for-github-actions
 #
-# Sets a 'build-overview' commit status on pull requests, showing for how many of the expected targets
-# the build bots have built successfully. The full table is in the job summary of the workflow run.
+# Maintains a 'build-overview' check run on pull requests, showing for how many of the expected targets the
+# build bots have built successfully. The table with all targets is in the summary of the check run.
 #
-# It only runs when a job comment is posted or changed, so a newly pushed commit has no status until then.
+#   in progress : the overview is being updated, or builds are queued or running
+#   success     : all expected targets are built from the latest commit
+#   neutral     : nothing is being built, but targets are missing or built from an older commit
+#   failure     : nothing is being built, and at least one target failed
 #
-# Security: this workflow has permission to set commit statuses, also for pull requests from forks.
+# It only runs when a job comment is posted or changed, so a newly pushed commit has no check until then.
+#
+# Security: this workflow has permission to write check runs, also for pull requests from forks.
 # It must never check out or run code from the pull request. It uses the workflow and the script from the
 # default branch, and data from the pull request is only read through the API.
 name: Build overview
@@ -15,28 +20,32 @@ on:
 permissions:
   contents: read # to fetch code (actions/checkout)
   pull-requests: read # to read PR comments and changed files
-  statuses: write # to set the commit status
+  checks: write # to create and update the check run
 jobs:
   build_overview:
     if: github.event.issue.pull_request && startsWith(github.event.comment.body, 'New job on instance')
     runs-on: ubuntu-24.04
-    # defined for the job (not the workflow), so that runs which are skipped don't cancel anything
+    # One run at a time per PR. A run is not cancelled when a newer one is queued, as that would leave its
+    # check run unfinished. Only the most recently queued run waits, older ones that are waiting are dropped.
+    # (defined for the job, not the workflow, so that runs which are skipped don't affect other runs)
     concurrency:
       group: build-overview-${{ github.event.issue.number }}
-      cancel-in-progress: true
+      cancel-in-progress: false
     env:
       GH_TOKEN: ${{ github.token }}
       PR_NUMBER: ${{ github.event.issue.number }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      # Do this first: this run is not listed among the checks of the PR, so the status is the only sign there
-      # that something is happening. It also makes the 'Details' link point to this run.
-      - name: Set commit status to 'updating'
+      # Do this first: this workflow run is not listed among the checks of the PR, so the check run is the only
+      # sign there that something is happening
+      - name: Create check run
         run: |
           head_sha=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .head.sha)
           echo "HEAD_SHA=${head_sha}" >> "${GITHUB_ENV}"
-          gh api "repos/${GITHUB_REPOSITORY}/statuses/${head_sha}" \
-            -f context=build-overview -f state=pending -f description="updating..." -f target_url="${RUN_URL}"
+          check_run_id=$(gh api "repos/${GITHUB_REPOSITORY}/check-runs" \
+            -f name=build-overview -f head_sha="${head_sha}" -f status=in_progress -f details_url="${RUN_URL}" \
+            -f "output[title]=updating..." -f "output[summary]=The overview is being updated." --jq .id)
+          echo "CHECK_RUN_ID=${check_run_id}" >> "${GITHUB_ENV}"
 
       - name: Check out software-layer repository (default branch, not the PR)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -74,20 +83,17 @@ jobs:
             --repo "${GITHUB_REPOSITORY}" \
             --extra-accounts "${EXTRA_ACCOUNTS}" \
             --summary "${GITHUB_STEP_SUMMARY}" \
-            --status "${RUNNER_TEMP}/status.json"
+            --check-run "${RUNNER_TEMP}/check_run.json"
 
-      - name: Set commit status
+      - name: Update check run
         run: |
-          gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
-            -f context=build-overview \
-            -f state="$(jq -r .state "${RUNNER_TEMP}/status.json")" \
-            -f description="$(jq -r .description "${RUNNER_TEMP}/status.json")" \
-            -f target_url="${RUN_URL}"
+          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/check-runs/${CHECK_RUN_ID}" \
+            --input "${RUNNER_TEMP}/check_run.json" --silent
 
-      # don't leave the status at 'updating' if something went wrong
-      - name: Set commit status to 'error'
-        if: failure() && env.HEAD_SHA != ''
+      # don't leave the check run in progress if something went wrong
+      - name: Mark check run as failed
+        if: (failure() || cancelled()) && env.CHECK_RUN_ID != ''
         run: |
-          gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
-            -f context=build-overview -f state=error -f target_url="${RUN_URL}" \
-            -f description="failed to create the overview, see Details"
+          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/check-runs/${CHECK_RUN_ID}" --silent \
+            -f status=completed -f conclusion=failure -f "output[title]=failed to create the overview" \
+            -f "output[summary]=See ${RUN_URL}"

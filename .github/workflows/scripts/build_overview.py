@@ -4,7 +4,7 @@ Create an overview of which targets have been built for a pull request, based on
 posted by the build bots.
 
 This script does not talk to GitHub itself: the workflow (check_build_overview.yml) collects the input,
-and posts the resulting commit status.
+and updates the check run with the result.
 
 Each expected target (EESSI version, CPU target, optional accelerator target) gets exactly one state,
 determined by the most recently submitted job for it:
@@ -25,6 +25,9 @@ import json
 import re
 import sys
 import tomllib
+
+# maximum length of the summary of a check run
+MAX_SUMMARY_LENGTH = 65535
 
 # states, in the order in which they are listed in the summary
 STATES = ['failed', 'missing', 'building', 'older', 'current']
@@ -137,7 +140,7 @@ def main():
     parser.add_argument('--extra-accounts', default='',
                         help="space-separated list of accounts to trust in addition to bot accounts")
     parser.add_argument('--summary', required=True, help="file to append the Markdown summary to")
-    parser.add_argument('--status', required=True, help="file to write the commit status (JSON) to")
+    parser.add_argument('--check-run', required=True, help="file to write the check run update (JSON) to")
     args = parser.parse_args()
 
     with open(args.targets, 'rb') as fh:
@@ -171,21 +174,21 @@ def main():
     states = {target: target_state(latest.get(target), args.head_sha) for target in rows}
     counts = {state: list(states.values()).count(state) for state in STATES}
 
-    # GitHub only shows the start of a status description (and prefixes pending ones with its own text),
-    # so keep it short: omit zero counts, and list the most important ones first
-    details = [f"{counts[key]} {label}" for key, label in
-               [('failed', 'failed'), ('missing', 'missing'), ('older', 'older'), ('building', 'building')]
-               if counts[key]]
-    description = ', '.join([f"{counts['current']}/{len(states)} current"] + details)
+    details = [f"{counts[state]} {state}" for state in ['failed', 'missing', 'older', 'building'] if counts[state]]
+    title = ', '.join([f"{counts['current']}/{len(states)} current"] + details)
     if not known_expectation:
-        description = f"no easystacks changed: {description}"
-        state = 'failure' if counts['failed'] and not counts['building'] else 'pending'
-    elif counts['failed'] and not counts['building']:
-        state = 'failure'
-    elif counts['current'] == len(states):
-        state = 'success'
-    else:
-        state = 'pending'
+        title = f"no easystacks changed: {title}"
+
+    # the check run stays in progress as long as something is being built; 'neutral' means that there is
+    # nothing to wait for, but that the overview is not complete either
+    conclusion = None
+    if not counts['building']:
+        if counts['failed']:
+            conclusion = 'failure'
+        elif known_expectation and counts['current'] == len(states):
+            conclusion = 'success'
+        else:
+            conclusion = 'neutral'
 
     def table(selection, state_of):
         lines = ["| State | EESSI | CPU target | Accelerator | Built from |", "|---|---|---|---|---|"]
@@ -204,7 +207,7 @@ def main():
                          f"{accel or '-'} | {built_from} |")
         return lines
 
-    summary = ["## Build overview", "", f"Latest commit: `{args.head_sha}`", "", description, ""]
+    summary = [f"Latest commit: `{args.head_sha}`", "", title, ""]
     if states:
         summary += table(states, states)
     unexpected = set(latest) - rows
@@ -216,12 +219,22 @@ def main():
         summary += ["", "Job comments from these accounts were ignored: "
                     + ', '.join(f"`{account}`" for account in sorted(ignored_accounts))]
 
+    summary = '\n'.join(summary) + '\n'
+    if len(summary) > MAX_SUMMARY_LENGTH:
+        note = "\n\n(table truncated, see the summary of the workflow run for the full table)\n"
+        short_summary = summary[:MAX_SUMMARY_LENGTH - len(note)].rsplit('\n', 1)[0] + note
+    else:
+        short_summary = summary
+
+    check_run = {'status': 'in_progress', 'output': {'title': title, 'summary': short_summary}}
+    if conclusion:
+        check_run.update({'status': 'completed', 'conclusion': conclusion})
+
     with open(args.summary, 'a') as fh:
-        fh.write('\n'.join(summary) + '\n')
-    with open(args.status, 'w') as fh:
-        # GitHub limits the description of a commit status to 140 characters
-        json.dump({'state': state, 'description': description[:140]}, fh)
-    print(f"{state}: {description}")
+        fh.write(f"## Build overview\n\n{summary}")
+    with open(args.check_run, 'w') as fh:
+        json.dump(check_run, fh)
+    print(f"{conclusion or 'in progress'}: {title}")
 
 
 if __name__ == '__main__':
