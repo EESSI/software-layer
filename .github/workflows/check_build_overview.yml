@@ -3,7 +3,7 @@
 # Maintains a 'build-overview' check run on pull requests, showing for how many of the expected targets the
 # build bots have built successfully. The table with all targets is in the summary of the check run.
 #
-#   in progress : the overview is being updated, or builds are queued or running
+#   in progress : builds are queued or running
 #   success     : all expected targets are built from the latest commit
 #   action_required : nothing is being built, but targets are missing or built from an older commit
 #   failure     : nothing is being built, and at least one target failed
@@ -13,9 +13,11 @@
 # Note: GitHub blocks pull_request_target on public repositories by default, it has to be allowed for this
 # workflow with a policy (Settings => Actions => Policies).
 #
-# Security: this workflow has permission to write check runs, also for pull requests from forks.
-# It must never check out or run code from the pull request. Both triggers use the workflow and the script from
-# a branch of this repository, and data from the pull request is only read through the API.
+# Security: this workflow can write check runs, also for pull requests from forks. The work is split in two jobs:
+#   generate : creates the overview, without any write permission
+#   publish  : has permission to write check runs, but runs no code from any repository, it only posts the result
+# Neither job may check out or run code from the pull request. Both triggers use the workflow and the scripts
+# from a branch of this repository, and data from the pull request is only read through the API.
 name: Build overview
 on:
   issue_comment:
@@ -23,37 +25,37 @@ on:
   pull_request_target:
     types: [opened, synchronize, reopened]
     branches: [ "main" ]
-permissions:
-  contents: read # to fetch code (actions/checkout)
-  pull-requests: read # to read PR comments and changed files
-  checks: write # to create and update the check run
+permissions: {} # nothing by default, each job asks for what it needs
+# One run at a time per PR, so that an older result can't overwrite a newer one. Runs for other comments get a
+# group of their own: they are skipped, and must not replace a run that is waiting.
+concurrency:
+  group: >-
+    build-overview-${{ (github.event_name == 'pull_request_target'
+    || startsWith(github.event.comment.body, 'New job on instance'))
+    && (github.event.issue.number || github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: false
 jobs:
-  build_overview:
+  generate:
+    name: create build overview
     if: >
       github.event_name == 'pull_request_target'
       || (github.event.issue.pull_request && startsWith(github.event.comment.body, 'New job on instance'))
     runs-on: ubuntu-24.04
-    # One run at a time per PR. A run is not cancelled when a newer one is queued, as that would leave its
-    # check run unfinished. Only the most recently queued run waits, older ones that are waiting are dropped.
-    # (defined for the job, not the workflow, so that runs which are skipped don't affect other runs)
-    concurrency:
-      group: build-overview-${{ github.event.issue.number || github.event.pull_request.number }}
-      cancel-in-progress: false
+    permissions:
+      contents: read # to fetch code (actions/checkout)
+      pull-requests: read # to read PR comments and changed files
+    outputs:
+      head_sha: ${{ steps.head.outputs.sha }}
     env:
       GH_TOKEN: ${{ github.token }}
       PR_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
-      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      # Do this first: this workflow run is not listed among the checks of the PR, so the check run is the only
-      # sign there that something is happening
-      - name: Create check run
+      - name: Look up the latest commit of the pull request
+        id: head
         run: |
           head_sha=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .head.sha)
+          echo "sha=${head_sha}" >> "${GITHUB_OUTPUT}"
           echo "HEAD_SHA=${head_sha}" >> "${GITHUB_ENV}"
-          check_run_id=$(gh api "repos/${GITHUB_REPOSITORY}/check-runs" \
-            -f name=build-overview -f head_sha="${head_sha}" -f status=in_progress -f details_url="${RUN_URL}" \
-            -f "output[title]=updating..." -f "output[summary]=The overview is being updated." --jq .id)
-          echo "CHECK_RUN_ID=${check_run_id}" >> "${GITHUB_ENV}"
 
       # Never add a 'ref:' here that points to the pull request: without it, the trusted branch of this repository
       # is checked out. Checking out code of the PR would let its author run code with write permissions.
@@ -95,15 +97,47 @@ jobs:
             --summary "${GITHUB_STEP_SUMMARY}" \
             --check-run "${RUNNER_TEMP}/check_run.json"
 
-      - name: Update check run
-        run: |
-          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/check-runs/${CHECK_RUN_ID}" \
-            --input "${RUNNER_TEMP}/check_run.json" --silent
+      - name: Upload the result
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: build-overview
+          path: ${{ runner.temp }}/check_run.json
+          retention-days: 1
 
-      # don't leave the check run in progress if something went wrong
-      - name: Mark check run as failed
-        if: (failure() || cancelled()) && env.CHECK_RUN_ID != ''
+  # Keep this job small: it has write permission. Don't add a checkout, and don't run anything from the artifact.
+  publish:
+    name: publish build overview
+    needs: generate
+    # also run if 'generate' failed, to report that on the pull request
+    if: ${{ !cancelled() && needs.generate.result != 'skipped' && needs.generate.outputs.head_sha != '' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      checks: write # to create the check run
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HEAD_SHA: ${{ needs.generate.outputs.head_sha }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Download the result
+        if: needs.generate.result == 'success'
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: build-overview
+
+      # Only the state and the text are taken from the result, the name and commit of the check run are set here
+      - name: Create check run
+        if: needs.generate.result == 'success'
         run: |
-          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/check-runs/${CHECK_RUN_ID}" --silent \
+          jq --arg head_sha "${HEAD_SHA}" --arg url "${RUN_URL}" \
+            '{name: "build-overview", head_sha: $head_sha, details_url: $url, status,
+              output: {title: .output.title, summary: .output.summary}}
+             + (if .conclusion then {conclusion} else {} end)' check_run.json \
+            | gh api "repos/${GITHUB_REPOSITORY}/check-runs" --input - --silent
+
+      - name: Report that the overview could not be created
+        if: ${{ failure() || needs.generate.result != 'success' }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/check-runs" --silent \
+            -f name=build-overview -f head_sha="${HEAD_SHA}" -f details_url="${RUN_URL}" \
             -f status=completed -f conclusion=failure -f "output[title]=failed to create the overview" \
             -f "output[summary]=See ${RUN_URL}"
