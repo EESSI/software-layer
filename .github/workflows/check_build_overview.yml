@@ -8,14 +8,17 @@
 #   action_required : nothing is being built, but targets are missing or built from an older commit
 #   failure     : nothing is being built, and at least one target failed
 #
+# The 'ci:builds-complete' label is set while the conclusion is 'success', and removed otherwise, so that pull
+# requests can be filtered on it.
+#
 # It runs when a job comment is posted or changed, and when a pull request is opened or gets new commits
 # (so that earlier builds are reported as older straight away).
 # Note: GitHub blocks pull_request_target on public repositories by default, it has to be allowed for this
 # workflow with a policy (Settings => Actions => Policies).
 #
-# Security: this workflow can write check runs, also for pull requests from forks. The work is split in two jobs:
+# Security: this workflow can write check runs and labels, also for pull requests from forks. The work is split in two jobs:
 #   generate : creates the overview, without any write permission
-#   publish  : has permission to write check runs, but runs no code from any repository, it only posts the result
+#   publish  : has write permission, but runs no code from any repository, it only posts the result
 # Neither job may check out or run code from the pull request. Both triggers use the workflow and the scripts
 # from a branch of this repository, and data from the pull request is only read through the API.
 name: Build overview
@@ -113,9 +116,13 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       checks: write # to create the check run
+      pull-requests: write # to add and remove the label
     env:
       GH_TOKEN: ${{ github.token }}
       HEAD_SHA: ${{ needs.generate.outputs.head_sha }}
+      # taken from the event, not from the result of 'generate'
+      PR_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+      LABEL: 'ci:builds-complete'
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: Download the result
@@ -141,3 +148,19 @@ jobs:
             -f name=build-overview -f head_sha="${HEAD_SHA}" -f details_url="${RUN_URL}" \
             -f status=completed -f conclusion=failure -f "output[title]=failed to create the overview" \
             -f "output[summary]=See ${RUN_URL}"
+
+      # also runs if something failed above, so that the label is not left behind
+      - name: Update label
+        if: ${{ !cancelled() }}
+        env:
+          GENERATE_RESULT: ${{ needs.generate.result }}
+        run: |
+          labels_url="repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels"
+          if [[ "${GENERATE_RESULT}" == "success" && "$(jq -r .conclusion check_run.json)" == "success" ]]; then
+            gh api "${labels_url}" -f "labels[]=${LABEL}" --silent
+          else
+            current_labels=$(gh api --paginate "${labels_url}" --jq '.[].name')
+            if grep -qxF "${LABEL}" <<< "${current_labels}"; then
+              gh api --method DELETE "${labels_url}/${LABEL}" --silent
+            fi
+          fi
