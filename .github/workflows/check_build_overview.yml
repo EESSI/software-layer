@@ -1,0 +1,99 @@
+# documentation: https://help.github.com/en/articles/workflow-syntax-for-github-actions
+#
+# Maintains a 'build-overview' check run on pull requests, showing for how many of the expected targets the
+# build bots have built successfully. The table with all targets is in the summary of the check run.
+#
+#   in progress : the overview is being updated, or builds are queued or running
+#   success     : all expected targets are built from the latest commit
+#   neutral     : nothing is being built, but targets are missing or built from an older commit
+#   failure     : nothing is being built, and at least one target failed
+#
+# It only runs when a job comment is posted or changed, so a newly pushed commit has no check until then.
+#
+# Security: this workflow has permission to write check runs, also for pull requests from forks.
+# It must never check out or run code from the pull request. It uses the workflow and the script from the
+# default branch, and data from the pull request is only read through the API.
+name: Build overview
+on:
+  issue_comment:
+    types: [created, edited, deleted]
+permissions:
+  contents: read # to fetch code (actions/checkout)
+  pull-requests: read # to read PR comments and changed files
+  checks: write # to create and update the check run
+jobs:
+  build_overview:
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, 'New job on instance')
+    runs-on: ubuntu-24.04
+    # One run at a time per PR. A run is not cancelled when a newer one is queued, as that would leave its
+    # check run unfinished. Only the most recently queued run waits, older ones that are waiting are dropped.
+    # (defined for the job, not the workflow, so that runs which are skipped don't affect other runs)
+    concurrency:
+      group: build-overview-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.issue.number }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      # Do this first: this workflow run is not listed among the checks of the PR, so the check run is the only
+      # sign there that something is happening
+      - name: Create check run
+        run: |
+          head_sha=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .head.sha)
+          echo "HEAD_SHA=${head_sha}" >> "${GITHUB_ENV}"
+          check_run_id=$(gh api "repos/${GITHUB_REPOSITORY}/check-runs" \
+            -f name=build-overview -f head_sha="${head_sha}" -f status=in_progress -f details_url="${RUN_URL}" \
+            -f "output[title]=updating..." -f "output[summary]=The overview is being updated." --jq .id)
+          echo "CHECK_RUN_ID=${check_run_id}" >> "${GITHUB_ENV}"
+
+      - name: Check out software-layer repository (default branch, not the PR)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Collect information on the pull request
+        run: |
+          gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments?per_page=100" \
+            > "${RUNNER_TEMP}/comments.json"
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" \
+            --jq '.[] | select(.status != "removed") | .filename' > "${RUNNER_TEMP}/changed_files.txt"
+
+      # Supported targets are defined in software-layer-scripts. Use the commit pinned by the PR,
+      # which is also what the builds use.
+      - name: Fetch supported targets file
+        run: |
+          commit_sha=$(gh api "repos/${GITHUB_REPOSITORY}/contents/bot/software_layer_scripts_commit?ref=${HEAD_SHA}" \
+            -H "Accept: application/vnd.github.raw+json" | tr -d '[:space:]')
+          .github/workflows/scripts/fetch_eessi_targets.sh "${commit_sha}" "${RUNNER_TEMP}/eessi_targets.toml"
+
+      - name: Create build overview
+        env:
+          # Job comments of bot accounts are trusted. This repository variable can list additional accounts,
+          # mostly useful for testing in forks with hand-written job comments
+          # BUILD_REPORT_EXTRA_ACCOUNTS can be set in the web interface where the workflow runs under
+          # Settings => Secrets and Variables => Actions => Variables tab => New repository variable
+          EXTRA_ACCOUNTS: ${{ vars.BUILD_REPORT_EXTRA_ACCOUNTS }}
+        run: |
+          python3 -I .github/workflows/scripts/build_overview.py \
+            --targets "${RUNNER_TEMP}/eessi_targets.toml" \
+            --comments "${RUNNER_TEMP}/comments.json" \
+            --changed-files "${RUNNER_TEMP}/changed_files.txt" \
+            --head-sha "${HEAD_SHA}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --extra-accounts "${EXTRA_ACCOUNTS}" \
+            --summary "${GITHUB_STEP_SUMMARY}" \
+            --check-run "${RUNNER_TEMP}/check_run.json"
+
+      - name: Update check run
+        run: |
+          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/check-runs/${CHECK_RUN_ID}" \
+            --input "${RUNNER_TEMP}/check_run.json" --silent
+
+      # don't leave the check run in progress if something went wrong
+      - name: Mark check run as failed
+        if: (failure() || cancelled()) && env.CHECK_RUN_ID != ''
+        run: |
+          gh api --method PATCH "repos/${GITHUB_REPOSITORY}/check-runs/${CHECK_RUN_ID}" --silent \
+            -f status=completed -f conclusion=failure -f "output[title]=failed to create the overview" \
+            -f "output[summary]=See ${RUN_URL}"
