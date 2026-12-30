@@ -5,7 +5,7 @@
 #
 #   in progress : the overview is being updated, or builds are queued or running
 #   success     : all expected targets are built from the latest commit
-#   neutral     : nothing is being built, but targets are missing or built from an older commit
+#   action_required : nothing is being built, but targets are missing or built from an older commit
 #   failure     : nothing is being built, and at least one target failed
 #
 # It only runs when a job comment is posted or changed, so a newly pushed commit has no check until then.
