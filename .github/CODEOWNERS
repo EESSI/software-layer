@@ -1,0 +1,5 @@
+# Workflow files define which permissions workflows get, so changes to them need approval of the security team.
+# This only has effect if branch protection requires review from code owners.
+# The team has to be visible (not secret) and have write access to this repository.
+/.github/workflows/*.yml   @EESSI/EESSI-security
+/.github/CODEOWNERS        @EESSI/EESSI-security

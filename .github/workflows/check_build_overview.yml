@@ -1,11 +1,26 @@
-# documentation: https://help.github.com/en/articles/workflow-syntax-for-github-actions
-#
+# WARNING: this workflow runs with elevated trust, also for pull requests from forks. DO NOT modify it so that it
+# - checks out or runs anything from the pull request (scripts, actions, reusable workflows, files in artifacts)
+# - puts text that others control (title, branch name, comment body, ...) in ${{ }} inside a 'run:' script
+# - uses secrets (${{ secrets.MY_TOKEN }} or 'secrets: inherit')
+# - gives the 'generate' job write permissions, or lets the 'publish' job check out code
+
+# SECURITY: this workflow can write check runs and labels. The work is split in two jobs for security:
+#   generate : creates build overview (using code from the default branch), without any write permission.
+#   publish  : has write permission, but only posts the result. Does not checkout any code.
+# The workflow is triggered by issue_comment and pull_request_target, both of which use the workflow files as
+# defined in the default branch.
+# Note: GitHub blocks pull_request_target on public repositories by default, since it is often used improperly /
+# unsafely. It has to be allowed for this workflow with a policy (Settings => Actions => Policy): target this 
+# workflow file, and allow the pull_request_target and issue_comment events.
+
 # Maintains a 'build-overview' check run on pull requests, showing for how many of the expected targets the
 # build bots have built successfully. The table with all targets is in the summary of the check run.
 #
 #   in progress : builds are queued or running
-#   success     : all expected targets are built from the latest commit
-#   action_required : nothing is being built, but targets are missing or built from an older commit
+#   success     : all expected targets are built from the latest commit (and the list of targets comes from a
+#                 commit on the main branch of software-layer-scripts)
+#   action_required : nothing is being built, but targets are missing or built from an older commit, or the
+#                 list of targets comes from an unmerged commit
 #   failure     : nothing is being built, and at least one target failed
 #
 # The 'ci:builds-complete' label is set while the conclusion is 'success', and removed otherwise, so that pull
@@ -13,29 +28,24 @@
 #
 # It runs when a job comment is posted or changed, and when a pull request is opened or gets new commits
 # (so that earlier builds are reported as older straight away).
-# Note: GitHub blocks pull_request_target on public repositories by default, it has to be allowed for this
-# workflow with a policy (Settings => Actions => Policies).
 #
-# Security: this workflow can write check runs and labels, also for pull requests from forks. The work is split in two jobs:
-#   generate : creates the overview, without any write permission
-#   publish  : has write permission, but runs no code from any repository, it only posts the result
-# Neither job may check out or run code from the pull request. Both triggers use the workflow and the scripts
-# from a branch of this repository, and data from the pull request is only read through the API.
 name: Build overview
 on:
   issue_comment:
     types: [created, edited, deleted]
   pull_request_target:
     types: [opened, synchronize, reopened]
-    branches: [ "main" ]
 permissions: {} # nothing by default, each job asks for what it needs
-# One run at a time per PR, so that an older result can't overwrite a newer one. Runs for other comments get a
-# group of their own: they are skipped, and must not replace a run that is waiting.
+# Concurrency: one run at a time per PR, so that an older result can't overwrite a newer one. 
+# Group name for push / PR opened / bot job report: build-overview-<PR number>
+# Group name for any other comment: build-overview-<run ID>
+# This means other comments (not being job reports) are in their own group and will never cancel an ongoing run.
 concurrency:
   group: >-
     build-overview-${{ (github.event_name == 'pull_request_target'
     || startsWith(github.event.comment.body, 'New job on instance'))
     && (github.event.issue.number || github.event.pull_request.number) || github.run_id }}
+  # Keep it simple: we don't want to deal with the state left behind by half-finished runs
   cancel-in-progress: false
 jobs:
   generate:
@@ -61,14 +71,15 @@ jobs:
           echo "HEAD_SHA=${head_sha}" >> "${GITHUB_ENV}"
 
       # Never add a 'ref:' here that points to the pull request: without it, the trusted branch of this repository
-      # is checked out. Checking out code of the PR would let its author run code with write permissions.
-      - name: Check out trusted scripts from this repository (not the PR's code)
+      # is checked out. Checking out code of the PR would let its author run code in a trusted context
+      - name: Check out trusted scripts from this repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Collect information on the pull request
         run: |
+          # --paginate fetches all, with 100 per page, --slurp wraps pages so the result is valid json
           gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments?per_page=100" \
             > "${RUNNER_TEMP}/comments.json"
           gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" \
@@ -78,40 +89,56 @@ jobs:
       # which is also what the builds use.
       - name: Fetch supported targets file
         run: |
+          # Note: software_layer_scripts_commit SHA comes from the PR, so the PR author can point it at their own commit
+          # (also one from a fork), and the eessi_targets.toml file is therefore untrusted.
+          # It is only parsed as TOML data, never executed, but it determines which targets are expected - and the PR
+          # author could fiddle with that. We mitigate that by checking if the commit is part of the main branch on
+          # software-layer-scripts. If not, the conclusion is never 'success', but 'action_required'.
           commit_sha=$(gh api "repos/${GITHUB_REPOSITORY}/contents/bot/software_layer_scripts_commit?ref=${HEAD_SHA}" \
             -H "Accept: application/vnd.github.raw+json" | tr -d '[:space:]')
           .github/workflows/scripts/fetch_eessi_targets.sh "${commit_sha}" "${RUNNER_TEMP}/eessi_targets.toml"
+          # 'behind' or 'identical' means that the commit is part of main
+          relation=$(gh api "repos/EESSI/software-layer-scripts/compare/main...${commit_sha}" --jq .status)
+          echo "TARGETS_RELATION=${relation}" >> "${GITHUB_ENV}"
+          echo "TARGETS_COMMIT=${commit_sha}" >> "${GITHUB_ENV}"
 
       - name: Create build overview
         env:
-          # Job comments of bot accounts are trusted. This repository variable can list additional accounts,
-          # mostly useful for testing in forks with hand-written job comments
-          # BUILD_REPORT_EXTRA_ACCOUNTS can be set in the web interface where the workflow runs under
+          # Default: only job comments of bot accounts are trusted.
+          # The BUILD_REPORT_EXTRA_ACCOUNTS repository variable can list additional accounts,
+          # mostly useful for testing in forks with hand-written job comments.
+          # It can be set in the web interface where the workflow runs under
           # Settings => Secrets and Variables => Actions => Variables tab => New repository variable
           EXTRA_ACCOUNTS: ${{ vars.BUILD_REPORT_EXTRA_ACCOUNTS }}
         run: |
-          python3 -I .github/workflows/scripts/build_overview.py \
-            --targets "${RUNNER_TEMP}/eessi_targets.toml" \
-            --comments "${RUNNER_TEMP}/comments.json" \
-            --changed-files "${RUNNER_TEMP}/changed_files.txt" \
-            --head-sha "${HEAD_SHA}" \
-            --repo "${GITHUB_REPOSITORY}" \
-            --extra-accounts "${EXTRA_ACCOUNTS}" \
-            --summary "${GITHUB_STEP_SUMMARY}" \
-            --check-run "${RUNNER_TEMP}/check_run.json"
+          args=(
+            --targets "${RUNNER_TEMP}/eessi_targets.toml"       # supported targets
+            --targets-relation "${TARGETS_RELATION}"            # whether the targets file comes from main
+            --targets-commit "${TARGETS_COMMIT}"                # commit that provided the targets file
+            --comments "${RUNNER_TEMP}/comments.json"           # PR comments, including the bot job reports
+            --changed-files "${RUNNER_TEMP}/changed_files.txt"  # determines which targets are expected
+            --head-sha "${HEAD_SHA}"                            # builds of this commit count as current
+            --repo "${GITHUB_REPOSITORY}"                       # for the 'changes since' links
+            --extra-accounts "${EXTRA_ACCOUNTS}"                # trusted in addition to bot accounts
+            --summary "${GITHUB_STEP_SUMMARY}"                  # table on the workflow run page
+            --check-run "${RUNNER_TEMP}/check_run.json"         # result, for the 'publish' job
+            # link to the full table, in case the check run has to truncate it
+            --run-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          )
+          python3 -I .github/workflows/scripts/build_overview.py "${args[@]}"
 
       - name: Upload the result
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: build-overview
           path: ${{ runner.temp }}/check_run.json
-          retention-days: 1
+          retention-days: 1  # Need to store until 'publish' picks it up - 1 day is the shortest we can set
 
   # Keep this job small: it has write permission. Don't add a checkout, and don't run anything from the artifact.
   publish:
     name: publish build overview
     needs: generate
-    # also run if 'generate' failed, to report that on the pull request
+    # also run if 'generate' failed, to report that on the commit (need the head_sha to know on _which_ commit)
     if: ${{ !cancelled() && needs.generate.result != 'skipped' && needs.generate.outputs.head_sha != '' }}
     runs-on: ubuntu-24.04
     permissions:
@@ -120,7 +147,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       HEAD_SHA: ${{ needs.generate.outputs.head_sha }}
-      # taken from the event, not from the result of 'generate'
       PR_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
       LABEL: 'ci:builds-complete'
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -135,12 +161,15 @@ jobs:
       - name: Create check run
         if: needs.generate.result == 'success'
         run: |
+          # The worfklow sets the name, head_sha, and details_url, so they cannot be affected by anything in the PR
           jq --arg head_sha "${HEAD_SHA}" --arg url "${RUN_URL}" \
             '{name: "build-overview", head_sha: $head_sha, details_url: $url, status,
               output: {title: .output.title, summary: .output.summary}}
              + (if .conclusion then {conclusion} else {} end)' check_run.json \
             | gh api "repos/${GITHUB_REPOSITORY}/check-runs" --input - --silent
 
+      # If either the generate, or the publish workflow (so far) failed, report it explicitely as a workflow failure,
+      # to help distinguish it from a failed build
       - name: Report that the overview could not be created
         if: ${{ failure() || needs.generate.result != 'success' }}
         run: |
@@ -149,7 +178,9 @@ jobs:
             -f status=completed -f conclusion=failure -f "output[title]=failed to create the overview" \
             -f "output[summary]=See ${RUN_URL}"
 
-      # also runs if something failed above, so that the label is not left behind
+      # Only if the generate workflow ran succesfully AND the conclusion is success: set the label.
+      # Remove the label if the conclusion was not success, or the workflow failed (not sure if all builds are
+      # complete in that case, so don't set the label)
       - name: Update label
         if: ${{ !cancelled() }}
         env:
