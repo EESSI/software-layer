@@ -1,5 +1,15 @@
-# documentation: https://help.github.com/en/articles/workflow-syntax-for-github-actions
-#
+# WARNING: this workflow runs with elevated trust, also for pull requests from forks. DO NOT modify it so that it
+# - checks out or runs anything from the pull request (scripts, actions, reusable workflows, files in artifacts)
+# - puts text that others control (title, branch name, comment body, ...) in ${{ }} inside a 'run:' script
+# - uses secrets (${{ secrets.MY_TOKEN }} or 'secrets: inherit')
+# - gives the 'generate' job write permissions, or lets the 'publish' job check out code
+
+# SECURITY: this workflow can write check runs and labels. The work is split in two jobs for security:
+#   generate : creates build overview (using code from the base branch), without any write permission.
+#   publish  : has write permission, but only posts the result. Does not checkout any code.
+# The workflow is triggered by issue_comment and pull_request_target, both of which use the workflow from the base
+# branch.
+
 # Maintains a 'build-overview' check run on pull requests, showing for how many of the expected targets the
 # build bots have built successfully. The table with all targets is in the summary of the check run.
 #
@@ -13,14 +23,7 @@
 #
 # It runs when a job comment is posted or changed, and when a pull request is opened or gets new commits
 # (so that earlier builds are reported as older straight away).
-# Note: GitHub blocks pull_request_target on public repositories by default, it has to be allowed for this
-# workflow with a policy (Settings => Actions => Policies).
 #
-# Security: this workflow can write check runs and labels, also for pull requests from forks. The work is split in two jobs:
-#   generate : creates the overview, without any write permission
-#   publish  : has write permission, but runs no code from any repository, it only posts the result
-# Neither job may check out or run code from the pull request. Both triggers use the workflow and the scripts
-# from a branch of this repository, and data from the pull request is only read through the API.
 name: Build overview
 on:
   issue_comment:
