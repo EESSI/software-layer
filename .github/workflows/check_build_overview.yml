@@ -27,7 +27,17 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       PR_NUMBER: ${{ github.event.issue.number }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
+      # Do this first: this run is not listed among the checks of the PR, so the status is the only sign there
+      # that something is happening. It also makes the 'Details' link point to this run.
+      - name: Set commit status to 'updating'
+        run: |
+          head_sha=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .head.sha)
+          echo "HEAD_SHA=${head_sha}" >> "${GITHUB_ENV}"
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/${head_sha}" \
+            -f context=build-overview -f state=pending -f description="updating..." -f target_url="${RUN_URL}"
+
       - name: Check out software-layer repository (default branch, not the PR)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,8 +45,6 @@ jobs:
 
       - name: Collect information on the pull request
         run: |
-          head_sha=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}" --jq .head.sha)
-          echo "HEAD_SHA=${head_sha}" >> "${GITHUB_ENV}"
           gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments?per_page=100" \
             > "${RUNNER_TEMP}/comments.json"
           gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" \
@@ -74,4 +82,12 @@ jobs:
             -f context=build-overview \
             -f state="$(jq -r .state "${RUNNER_TEMP}/status.json")" \
             -f description="$(jq -r .description "${RUNNER_TEMP}/status.json")" \
-            -f target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            -f target_url="${RUN_URL}"
+
+      # don't leave the status at 'updating' if something went wrong
+      - name: Set commit status to 'error'
+        if: failure() && env.HEAD_SHA != ''
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/statuses/${HEAD_SHA}" \
+            -f context=build-overview -f state=error -f target_url="${RUN_URL}" \
+            -f description="failed to create the overview, see Details"
