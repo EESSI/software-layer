@@ -8,32 +8,40 @@
 #   action_required : nothing is being built, but targets are missing or built from an older commit
 #   failure     : nothing is being built, and at least one target failed
 #
-# It only runs when a job comment is posted or changed, so a newly pushed commit has no check until then.
+# It runs when a job comment is posted or changed, and when a pull request is opened or gets new commits
+# (so that earlier builds are reported as older straight away).
+# Note: GitHub blocks pull_request_target on public repositories by default, it has to be allowed for this
+# workflow with a policy (Settings => Actions => Policies).
 #
 # Security: this workflow has permission to write check runs, also for pull requests from forks.
-# It must never check out or run code from the pull request. It uses the workflow and the script from the
-# default branch, and data from the pull request is only read through the API.
+# It must never check out or run code from the pull request. Both triggers use the workflow and the script from
+# a branch of this repository, and data from the pull request is only read through the API.
 name: Build overview
 on:
   issue_comment:
     types: [created, edited, deleted]
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    branches: [ "main" ]
 permissions:
   contents: read # to fetch code (actions/checkout)
   pull-requests: read # to read PR comments and changed files
   checks: write # to create and update the check run
 jobs:
   build_overview:
-    if: github.event.issue.pull_request && startsWith(github.event.comment.body, 'New job on instance')
+    if: >
+      github.event_name == 'pull_request_target'
+      || (github.event.issue.pull_request && startsWith(github.event.comment.body, 'New job on instance'))
     runs-on: ubuntu-24.04
     # One run at a time per PR. A run is not cancelled when a newer one is queued, as that would leave its
     # check run unfinished. Only the most recently queued run waits, older ones that are waiting are dropped.
     # (defined for the job, not the workflow, so that runs which are skipped don't affect other runs)
     concurrency:
-      group: build-overview-${{ github.event.issue.number }}
+      group: build-overview-${{ github.event.issue.number || github.event.pull_request.number }}
       cancel-in-progress: false
     env:
       GH_TOKEN: ${{ github.token }}
-      PR_NUMBER: ${{ github.event.issue.number }}
+      PR_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       # Do this first: this workflow run is not listed among the checks of the PR, so the check run is the only
@@ -47,7 +55,9 @@ jobs:
             -f "output[title]=updating..." -f "output[summary]=The overview is being updated." --jq .id)
           echo "CHECK_RUN_ID=${check_run_id}" >> "${GITHUB_ENV}"
 
-      - name: Check out software-layer repository (default branch, not the PR)
+      # Never add a 'ref:' here that points to the pull request: without it, the trusted branch of this repository
+      # is checked out. Checking out code of the PR would let its author run code with write permissions.
+      - name: Check out trusted scripts from this repository (not the PR's code)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
