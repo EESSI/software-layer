@@ -159,7 +159,8 @@ def main():
     parser.add_argument('--targets', required=True, help="TOML file with supported targets")
     parser.add_argument('--targets-relation', required=True,
                         help="how the commit that provided the targets file relates to the main branch "
-                             "(status of the GitHub compare API: identical, behind, ahead or diverged)")
+                             "(status of the GitHub compare API: identical, behind, ahead or diverged, "
+                             "or same-targets if the targets file is the same as the one on the main branch)")
     parser.add_argument('--targets-commit', required=True,
                         help="software-layer-scripts commit that provided the targets file")
     parser.add_argument('--comments', required=True,
@@ -230,7 +231,7 @@ def main():
 
     # The PR author could modify the targets file through an unmerged commit. Never report success in that case,
     # but change the conclusion to action_required - a reviewer should first check and merge that commit
-    unmerged_targets = args.targets_relation not in ('identical', 'behind')
+    unmerged_targets = args.targets_relation not in ('identical', 'behind', 'same-targets')
     if unmerged_targets:
         title = f"{title}, software-layer-scripts commit not on main"
         if conclusion == 'success':
@@ -259,9 +260,10 @@ def main():
     if unmerged_targets:
         url = f"https://github.com/EESSI/software-layer-scripts/commit/{args.targets_commit}"
         summary += [f":warning: `bot/software_layer_scripts_commit` points to [`{args.targets_commit[:7]}`]({url}), "
-                    "which is not on the `main` branch of software-layer-scripts. The list of expected targets comes "
-                    "from that commit, so this overview can't report success. Once the change is merged there, "
-                    "update the file to the merge commit.", ""]
+                    "which is not on the `main` branch of software-layer-scripts and has a different list of targets. "
+                    "The list of expected targets used by this build overview comes from that commit. However, since "
+                    "it is not part of main, it is treated as untrusted, and we report 'action required'. Please make "
+                    "sure to merge that commit first.", ""]
     # Build the table of expected targets and their build status
     if states:
         summary += table(states, states)
