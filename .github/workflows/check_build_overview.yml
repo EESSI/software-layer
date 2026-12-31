@@ -18,9 +18,9 @@
 #
 #   in progress : builds are queued or running
 #   success     : all expected targets are built from the latest commit (and the list of targets comes from a
-#                 commit on the main branch of software-layer-scripts)
+#                 commit on the main branch of software-layer-scripts, or is the same as the one on main)
 #   action_required : nothing is being built, but targets are missing or built from an older commit, or the
-#                 list of targets comes from an unmerged commit
+#                 list of targets comes from an unmerged commit and differs from the one on main
 #   failure     : nothing is being built, and at least one target failed
 #
 # The 'ci:builds-complete' label is set while the conclusion is 'success', and removed otherwise, so that pull
@@ -93,12 +93,21 @@ jobs:
           # (also one from a fork), and the eessi_targets.toml file is therefore untrusted.
           # It is only parsed as TOML data, never executed, but it determines which targets are expected - and the PR
           # author could fiddle with that. We mitigate that by checking if the commit is part of the main branch on
-          # software-layer-scripts. If not, the conclusion is never 'success', but 'action_required'.
+          # software-layer-scripts, or else if the file is the same as on main. If neither is the case, the conclusion
+          # is never 'success', but 'action_required'.
           commit_sha=$(gh api "repos/${GITHUB_REPOSITORY}/contents/bot/software_layer_scripts_commit?ref=${HEAD_SHA}" \
             -H "Accept: application/vnd.github.raw+json" | tr -d '[:space:]')
           .github/workflows/scripts/fetch_eessi_targets.sh "${commit_sha}" "${RUNNER_TEMP}/eessi_targets.toml"
           # 'behind' or 'identical' means that the commit is part of main
           relation=$(gh api "repos/EESSI/software-layer-scripts/compare/main...${commit_sha}" --jq .status)
+          # an unmerged commit is fine too, as long as its targets file is the same as the one on main
+          if [[ "${relation}" != "identical" && "${relation}" != "behind" ]]; then
+            main_sha=$(gh api repos/EESSI/software-layer-scripts/commits/main --jq .sha)
+            if .github/workflows/scripts/fetch_eessi_targets.sh "${main_sha}" "${RUNNER_TEMP}/main_targets.toml" \
+                && cmp -s "${RUNNER_TEMP}/eessi_targets.toml" "${RUNNER_TEMP}/main_targets.toml"; then
+              relation=same-targets
+            fi
+          fi
           echo "TARGETS_RELATION=${relation}" >> "${GITHUB_ENV}"
           echo "TARGETS_COMMIT=${commit_sha}" >> "${GITHUB_ENV}"
 
