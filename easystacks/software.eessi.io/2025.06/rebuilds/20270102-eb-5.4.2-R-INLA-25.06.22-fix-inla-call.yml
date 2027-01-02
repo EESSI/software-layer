@@ -1,0 +1,7 @@
+# Rebuild R-INLA/25.06.22-foss-2025a so inla.call.builtin() defaults to inla.run on Linux
+# See https://github.com/EESSI/software-layer/issues/2021
+# and https://github.com/easybuilders/easybuild-easyconfigs/pull/27705
+easyconfigs:
+  - R-INLA-25.06.22-foss-2025a.eb:
+      options:
+        from-commit: bd8b64ea4ce37e4049ac8a02b50905e5e5439352
